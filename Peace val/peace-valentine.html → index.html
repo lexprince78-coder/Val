@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Peace, Will You Be My Valentine?</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: absolute;
+    bottom: -20px;
+    color: rgba(255,255,255,0.7);
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120vh) scale(1.8); opacity: 0; }
+  }
+
+  /* Peace letter animation */
+  .name span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: rise 0.6s forwards;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 32px 42px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 25px 45px rgba(0,0,0,0.25);
+    max-width: 440px;
+    z-index: 2;
+  }
+
+  img {
+    width: 230px;
+    border-radius: 14px;
+    margin: 18px 0;
+  }
+
+  .countdown {
+    margin: 12px 0;
+    font-weight: 600;
+  }
+
+  .buttons {
+    position: relative;
+    height: 70px;
+    margin-top: 15px;
+  }
+
+  button {
+    border: none;
+    padding: 12px 26px;
+    font-size: 1rem;
+    border-radius: 30px;
+    cursor: pointer;
+  }
+
+  #yesBtn {
+    background: #fff;
+    color: #ff4f7a;
+    font-weight: bold;
+  }
+
+  #noBtn {
+    background: #ff4f7a;
+    color: #fff;
+    position: absolute;
+    left: 60%;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- Music -->
+<audio autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card">
+  <h1>
+    Hey
+    <span class="name">
+      <span style="animation-delay:0s">P</span>
+      <span style="animation-delay:0.1s">e</span>
+      <span style="animation-delay:0.2s">a</span>
+      <span style="animation-delay:0.3s">c</span>
+      <span style="animation-delay:0.4s">e</span>
+    </span>
+    ❤️
+  </h1>
+
+  <p>
+    You became my calm without trying,<br>
+    my smile without effort,<br>
+    my favorite place to be.
+  </p>
+
+  <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif">
+
+  <div class="countdown" id="countdown"></div>
+
+  <h2>Will you be my Valentine? 💕</h2>
+
+  <div class="buttons">
+    <button id="yesBtn" onclick="sayYes()">Yes 💖</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+</div>
+
+<script>
+/* Floating hearts */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = 14 + Math.random() * 20 + "px";
+  heart.style.animationDuration = 4 + Math.random() * 4 + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 8000);
+}, 300);
+
+/* Runaway NO */
+const noBtn = document.getElementById("noBtn");
+function moveBtn() {
+  noBtn.style.left = Math.random() * (window.innerWidth - 120) + "px";
+  noBtn.style.top = Math.random() * (window.innerHeight - 80) + "px";
+}
+noBtn.onmouseover = moveBtn;
+noBtn.onclick = moveBtn;
+
+/* Countdown */
+function updateCountdown() {
+  const now = new Date();
+  let year = now.getFullYear();
+  let val = new Date(year,1,14);
+  if (now > val) val = new Date(year+1,1,14);
+
+  const d = val - now;
+  document.getElementById("countdown").innerText =
+    `⏳ ${Math.floor(d/86400000)} days ${Math.floor(d/3600000)%24} hrs ${Math.floor(d/60000)%60} mins until Valentine’s Day`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+/* Confetti */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+let confetti = [];
+
+function shootConfetti() {
+  for (let i=0;i<200;i++) {
+    confetti.push({
+      x: canvas.width/2,
+      y: canvas.height/2,
+      r: Math.random()*6+4,
+      dx: (Math.random()-0.5)*10,
+      dy: (Math.random()-0.7)*10,
+      c: `hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+}
+
+function animateConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach((p,i)=>{
+    p.x+=p.dx; p.y+=p.dy; p.dy+=0.2;
+    ctx.fillStyle=p.c;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    if(p.y>canvas.height) confetti.splice(i,1);
+  });
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+/* YES */
+function sayYes() {
+  shootConfetti();
+  const link = location.origin + location.pathname + "?valentine=yes";
+
+  setTimeout(()=>{
+    document.body.innerHTML=`
+    <div style="height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#ff758c,#ff7eb3);color:white;">
+      <div>
+        <h1>Peace said YES 💕🎉</h1>
+        <p style="font-size:1.3rem;">My heart is officially yours ❤️</p>
+        <img src="https://media.giphy.com/media/l4FGpPki5v2Bcd6Ss/giphy.gif" width="260">
+        <p>— Love, <strong>Master Ugo</strong> ❤️</p>
+        <p style="font-size:.9rem;">Share this moment:<br><a href="${link}" style="color:white;">${link}</a></p>
+      </div>
+    </div>`;
+  },800);
+}
+
+/* Shared link auto */
+if (location.search.includes("valentine=yes")) sayYes();
+</script>
+
+</body>
+</html>
